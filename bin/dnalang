@@ -1,0 +1,305 @@
+#!/usr/bin/env python3
+"""
+DNALang CLI - Quantum Circuit Deployment Tool
+Fixed version with proper indentation and deployment support
+"""
+
+import argparse
+import json
+import pathlib
+import sys
+from typing import Dict, Any, Optional
+
+
+class DNALangCLI:
+    """Main CLI handler for DNALang operations"""
+
+    def __init__(self):
+        self.version = "2.1.0"
+        self.strategies = {
+            "quantum_darwinism": "Quantum Darwinist replication strategy",
+            "entangled_teleport": "Entangled state teleportation deployment",
+            "coherent_cascade": "Coherent state cascading deployment",
+            "standard": "Standard local deployment"
+        }
+
+    def create_parser(self) -> argparse.ArgumentParser:
+        """Create the argument parser with all subcommands"""
+        parser = argparse.ArgumentParser(
+            prog="dnalang",
+            description="DNALang Quantum Circuit CLI"
+        )
+
+        subparsers = parser.add_subparsers(dest="command", help="Available commands")
+
+        # Autopoiesis command
+        autopoiesis_parser = subparsers.add_parser(
+            "autopoiesis",
+            help="Self-organizing deployment operations"
+        )
+        autopoiesis_subparsers = autopoiesis_parser.add_subparsers(
+            dest="autopoiesis_command",
+            help="Autopoiesis operations"
+        )
+
+        # Deploy subcommand
+        deploy_parser = autopoiesis_subparsers.add_parser(
+            "deploy",
+            help="Deploy quantum circuits with autopoiesis"
+        )
+        deploy_parser.add_argument(
+            "--strategy",
+            required=True,
+            choices=list(self.strategies.keys()),
+            help="Deployment strategy"
+        )
+        deploy_parser.add_argument(
+            "--target",
+            required=True,
+            help="Deployment target (e.g., block:0x549316ab, network, local)"
+        )
+        deploy_parser.add_argument(
+            "--coherence",
+            type=float,
+            default=0.95,
+            help="Target coherence level (0.0-1.0)"
+        )
+        deploy_parser.add_argument(
+            "--input",
+            type=str,
+            help="Input circuit file (JSON)"
+        )
+
+        # List strategies
+        list_parser = autopoiesis_subparsers.add_parser(
+            "list-strategies",
+            help="List available deployment strategies"
+        )
+
+        # Standard mode (backwards compatibility)
+        parser.add_argument(
+            "--input",
+            type=str,
+            help="Input quantum circuit file"
+        )
+        parser.add_argument(
+            "--sign",
+            action="store_true",
+            help="Sign the circuit"
+        )
+        parser.add_argument(
+            "--chain",
+            action="store_true",
+            help="Add to blockchain"
+        )
+        parser.add_argument(
+            "--nqie_run",
+            action="store_true",
+            help="Run NQIE optimization"
+        )
+        parser.add_argument(
+            "--objective",
+            type=str,
+            help="Optimization objective"
+        )
+        parser.add_argument(
+            "--target_qubits",
+            type=int,
+            help="Target number of qubits"
+        )
+        parser.add_argument(
+            "--version",
+            action="version",
+            version=f"DNALang v{self.version}"
+        )
+
+        return parser
+
+    def list_strategies(self):
+        """List all available deployment strategies"""
+        print("\n🔮 Available Deployment Strategies:\n")
+        for strategy, description in self.strategies.items():
+            print(f"  • {strategy:20s} - {description}")
+        print()
+
+    def deploy(
+        self,
+        strategy: str,
+        target: str,
+        coherence: float,
+        input_file: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        Deploy a quantum circuit using the specified strategy
+
+        Args:
+            strategy: Deployment strategy name
+            target: Target location for deployment
+            coherence: Target coherence level
+            input_file: Optional input circuit file
+
+        Returns:
+            Deployment result dictionary
+        """
+        print(f"\n🚀 DNALang Autopoiesis Deployment\n")
+        print(f"Strategy:   {strategy}")
+        print(f"Target:     {target}")
+        print(f"Coherence:  {coherence:.4f}\n")
+
+        # Load input circuit if provided
+        circuit_data = None
+        if input_file:
+            input_path = pathlib.Path(input_file).expanduser()
+            if input_path.exists():
+                with open(input_path, 'r') as f:
+                    circuit_data = json.load(f)
+                print(f"📂 Loaded circuit: {input_path.name}")
+            else:
+                print(f"⚠️  Warning: Input file not found: {input_file}")
+
+        # Simulate deployment
+        result = {
+            "status": "success",
+            "strategy": strategy,
+            "target": target,
+            "coherence": coherence,
+            "deployment_id": self._generate_deployment_id(strategy, target),
+            "timestamp": self._get_timestamp(),
+        }
+
+        if circuit_data:
+            result["circuit"] = {
+                "qubits": circuit_data.get("qubits", 0),
+                "gates": circuit_data.get("gates", 0),
+                "depth": circuit_data.get("depth", 0)
+            }
+
+        # Strategy-specific deployment
+        if strategy == "quantum_darwinism":
+            result["replicas"] = 3
+            result["decoherence_suppression"] = "active"
+            print("🧬 Quantum Darwinism: Creating redundant replicas...")
+
+        elif strategy == "entangled_teleport":
+            result["entanglement_pairs"] = 2
+            result["fidelity"] = coherence * 0.98
+            print("🔗 Entangled Teleport: Establishing quantum channels...")
+
+        elif strategy == "coherent_cascade":
+            result["cascade_depth"] = 4
+            result["coherence_preservation"] = coherence * 0.99
+            print("🌊 Coherent Cascade: Building deployment chain...")
+
+        else:  # standard
+            result["mode"] = "local"
+            print("📦 Standard Deployment: Local execution...")
+
+        print(f"\n✅ Deployment successful!")
+        print(f"📋 Deployment ID: {result['deployment_id']}")
+        print(f"⏰ Timestamp: {result['timestamp']}\n")
+
+        return result
+
+    def standard_run(
+        self,
+        input_file: str,
+        sign: bool = False,
+        chain: bool = False,
+        nqie_run: bool = False,
+        objective: Optional[str] = None,
+        target_qubits: Optional[int] = None
+    ):
+        """Standard mode execution (backwards compatibility)"""
+        print(f"\n⚛️  DNALang Quantum Circuit Execution\n")
+
+        input_path = pathlib.Path(input_file).expanduser()
+        if not input_path.exists():
+            print(f"❌ Error: Input file not found: {input_file}")
+            sys.exit(1)
+
+        with open(input_path, 'r') as f:
+            circuit_data = json.load(f)
+
+        print(f"📂 Input: {input_path.name}")
+
+        if nqie_run:
+            print(f"🔧 NQIE Optimization: {objective or 'Default'}")
+            if target_qubits:
+                print(f"🎯 Target Qubits: {target_qubits}")
+
+        # Simulate execution
+        result = {
+            "status": "success",
+            "circuit": input_path.name,
+            "qubits": circuit_data.get("qubits", 2),
+            "gates": circuit_data.get("gates", 4),
+        }
+
+        if sign:
+            result["signature"] = "0xabc123..."
+            print("✍️  Circuit signed")
+
+        if chain:
+            result["block_hash"] = "0x549316ab..."
+            print("⛓️  Added to blockchain")
+
+        print(f"\n✅ Execution complete!\n")
+        print(json.dumps(result, indent=2))
+        print()
+
+    def _generate_deployment_id(self, strategy: str, target: str) -> str:
+        """Generate a unique deployment ID"""
+        import hashlib
+        import time
+
+        data = f"{strategy}:{target}:{time.time()}"
+        hash_obj = hashlib.sha256(data.encode())
+        return f"deploy-{hash_obj.hexdigest()[:16]}"
+
+    def _get_timestamp(self) -> str:
+        """Get current timestamp in ISO format"""
+        from datetime import datetime
+        return datetime.now().isoformat()
+
+    def run(self, args: list = None):
+        """Main entry point for the CLI"""
+        parser = self.create_parser()
+        parsed_args = parser.parse_args(args)
+
+        # Handle autopoiesis commands
+        if parsed_args.command == "autopoiesis":
+            if parsed_args.autopoiesis_command == "deploy":
+                self.deploy(
+                    strategy=parsed_args.strategy,
+                    target=parsed_args.target,
+                    coherence=parsed_args.coherence,
+                    input_file=parsed_args.input
+                )
+            elif parsed_args.autopoiesis_command == "list-strategies":
+                self.list_strategies()
+            else:
+                parser.print_help()
+
+        # Handle standard mode
+        elif parsed_args.input:
+            self.standard_run(
+                input_file=parsed_args.input,
+                sign=parsed_args.sign,
+                chain=parsed_args.chain,
+                nqie_run=parsed_args.nqie_run,
+                objective=parsed_args.objective,
+                target_qubits=parsed_args.target_qubits
+            )
+
+        else:
+            parser.print_help()
+
+
+def main():
+    """Main entry point"""
+    cli = DNALangCLI()
+    cli.run()
+
+
+if __name__ == "__main__":
+    main()

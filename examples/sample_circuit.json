@@ -1,0 +1,14 @@
+{
+  "circuit_name": "Bell State Generator",
+  "qubits": 2,
+  "gates": 4,
+  "depth": 2,
+  "operations": [
+    {"type": "H", "target": 0},
+    {"type": "CNOT", "control": 0, "target": 1}
+  ],
+  "metadata": {
+    "description": "Creates a Bell state (maximally entangled state)",
+    "expected_fidelity": 0.99
+  }
+}
